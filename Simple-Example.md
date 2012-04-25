@@ -16,9 +16,6 @@ import squidpony.squidgrid.gui.SGTextPanel;
  * @author Eben Howard - http://squidpony.com
  */
 public class Test {
-    /**
-     * @param args
-     */
     public static void main(String[] args) {
         SGTextPanel console = init_console();
         JFrame frame = new JFrame("Testing");
