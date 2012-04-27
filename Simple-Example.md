@@ -16,18 +16,21 @@ import squidpony.squidgrid.gui.SGTextPanel;
  * @author Eben Howard - http://squidpony.com
  */
 public class Test {
+    /**
+     * @param args
+     */
     public static void main(String[] args) {
         SGTextPanel console = init_console();
         JFrame frame = new JFrame("Testing");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.add(console);
-        console.setBlock(12, 12, '€', SColor.AUBURN, SColor.ALIZARIN);
-        console.setBlock(15, 20, (char) 0x2177);
-        console.setBlock(59, 29, 'X', SColor.GREEN_YELLOW, SColor.DARK_SLATE_GRAY);
-        console.setBlock(0, 0, 'X', SColor.GREEN_YELLOW, SColor.DARK_SLATE_GRAY);
-        console.setBlock(59, 0, 'X', SColor.GREEN_YELLOW, SColor.DARK_SLATE_GRAY);
-        console.setBlock(0, 29, 'X', SColor.GREEN_YELLOW, SColor.DARK_SLATE_GRAY);
-        console.setString(4, 4, "Hello World!");
+        console.placeCharacter(12, 12, '€', SColor.AUBURN, SColor.ALIZARIN);
+        console.placeCharacter(15, 20, (char) 0x2177);
+        console.placeCharacter(59, 29, 'X', SColor.GREEN_YELLOW, SColor.DARK_SLATE_GRAY);
+        console.placeCharacter(0, 0, 'X', SColor.GREEN_YELLOW, SColor.DARK_SLATE_GRAY);
+        console.placeCharacter(59, 0, 'X', SColor.GREEN_YELLOW, SColor.DARK_SLATE_GRAY);
+        console.placeCharacter(0, 29, 'X', SColor.GREEN_YELLOW, SColor.DARK_SLATE_GRAY);
+        console.placeHorizontalString(4, 4, "Hello World!");
         console.refresh();
         frame.setVisible(true);
         frame.pack();
@@ -58,8 +61,8 @@ val console = init_console(80, 50, Font.MONOSPACED, 12)
         val frame = new JFrame("Testing")
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE)
         frame.add(console)
-        console.setBlock(49, 49, '€', SColor.AUBURN, SColor.ALIZARIN)
-        console.setBlock(0,0,'X', SColor.GREEN_YELLOW, SColor.DARK_SLATE_GRAY)
+        console.placeCharacter(49, 49, '€', SColor.AUBURN, SColor.ALIZARIN)
+        console.placeCharacter(0,0,'X', SColor.GREEN_YELLOW, SColor.DARK_SLATE_GRAY)
         console.refresh()
         frame.setVisible(true)
         frame.pack()
