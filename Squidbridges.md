@@ -6,6 +6,7 @@ For more information on the puzzle (as well as rules of play) go to the [wikiped
 
 ```java
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Point;
 import java.awt.event.MouseEvent;
@@ -40,7 +41,9 @@ public class SquidBridges extends JFrame implements MouseListener, MouseMotionLi
         setLocationRelativeTo(null);
 
         drawGuessedBoard();
-        setPreferredSize(display.getPreferredSize());
+        int w = display.getPreferredSize().width + this.getInsets().left + this.getInsets().right;
+        int h = display.getPreferredSize().height + this.getInsets().top + this.getInsets().bottom;
+        setPreferredSize(new Dimension(w, h));
         pack();
         setVisible(true);
         attachListeners();
@@ -180,23 +183,19 @@ public class SquidBridges extends JFrame implements MouseListener, MouseMotionLi
     public void mouseMoved(MouseEvent me) {
         //nothing special happens
     }
-                       
+
     private void initComponents() {
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
-        );
+                layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING).addGap(0, 400, Short.MAX_VALUE));
         layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
-        );
+                layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING).addGap(0, 300, Short.MAX_VALUE));
 
         pack();
-    }                      
+    }
 
     public static void main(String args[]) {
         /*
@@ -224,10 +223,10 @@ public class SquidBridges extends JFrame implements MouseListener, MouseMotionLi
          */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                new SquidBridges();
+                new SquidBridges().setVisible(true);
             }
         });
-    }                 
+    }
 }
 ```
 
