@@ -25,15 +25,17 @@ public class SquidBridges extends JFrame implements MouseListener, MouseMotionLi
     private SGTextPanel display;
     Hashiwokakero board = new Hashiwokakero(40, 20);
 
+    /**
+     * Creates new form SquidBridges
+     */
     public SquidBridges() {
         initComponents();
 
         display = new SGTextPanel();
-        display.initialize(board.height, board.width, Font.getFont("Serif"));
+        display.initialize(board.width, board.height, Font.getFont("Serif"));
 
         //set up and show the frame
         setTitle("SquidBridges");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         add(display);
         setLocationRelativeTo(null);
 
@@ -49,7 +51,7 @@ public class SquidBridges extends JFrame implements MouseListener, MouseMotionLi
         char c;
         for (int x = 0; x < board.width; x++) {
             for (int y = 0; y < board.height; y++) {
-                back = SColor.AMARANTH;
+                back = SColor.BEIGE;
                 if (board.isLocked(x, y)) {
                     front = SColor.AZUL;
                 } else {
@@ -99,6 +101,7 @@ public class SquidBridges extends JFrame implements MouseListener, MouseMotionLi
                 display.placeCharacter(x, y, c, front, back);
             }
         }
+        display.refresh();
         repaint();
     }
 
@@ -177,9 +180,8 @@ public class SquidBridges extends JFrame implements MouseListener, MouseMotionLi
     public void mouseMoved(MouseEvent me) {
         //nothing special happens
     }
-                        
+                       
     private void initComponents() {
-
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -194,7 +196,7 @@ public class SquidBridges extends JFrame implements MouseListener, MouseMotionLi
         );
 
         pack();
-    }                  
+    }                      
 
     public static void main(String args[]) {
         /*
@@ -217,12 +219,15 @@ public class SquidBridges extends JFrame implements MouseListener, MouseMotionLi
             java.util.logging.Logger.getLogger(SquidBridges.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
 
+        /*
+         * Create and display the form
+         */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                new SquidBridges().setVisible(true);
+                new SquidBridges();
             }
         });
-    }               
+    }                 
 }
 ```
 
