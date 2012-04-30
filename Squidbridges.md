@@ -510,6 +510,9 @@ public class Hashiwokakero {
      * @return
      */
     public boolean guessBridge(Point start, Direction direction) {
+        if(start.x + direction.deltaX < 0 || start.x+direction.deltaX >= width || start.y + direction.deltaY <0 || start.y+direction.deltaY >= height){
+            return false;//can't go off the edge of the map
+        }
         if (isNode(start.x, start.y)) {
             //check for open path to next node in given direction
             if (guessedBoard[start.x + direction.deltaX][start.y + direction.deltaY] == HashiTile.NODE) {
