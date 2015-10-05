@@ -34,3 +34,6 @@ Votes In Favor Of Removing Swing
 Votes Against Removing Swing
 * Add your no vote here, it's a wiki
 
+No opinion
+
+* smelc: it was nice for me to have the swing output, since I could have a basic roguelike up and running in a few evenings. But I don't mind if it gets removed, since I'm moving to the gdx backend. If swing gets removed, I think it'd be nice to provide an example Eclipse project (and an intellij one) to newcomers. That being said, I think we should still have an interface for SquidPanel :smile:, as an interface allows to do subpanels, panels at given offsets, virtual (horizontal|vertical) splits, etc. But I'll make my case later on ;-)
