@@ -10,17 +10,65 @@ Packing with CoordPacker
 
 This is probably the simplest step. If you have a 2D array of one of a few different types, you can pack it with `CoordPacker.pack`, and get back a `short[]`. For example,
 ```java
+// I'm using the full packages for every class here so you know where to find them; normally you should import them!
 char[][] dungeon = new squidpony.squidgrid.mapping.DungeonGenerator(60, 60).generate();
 short[] floors = squidpony.squidmath.CoordPacker.pack(dungeon, '.');
 short[] walls = squidpony.squidmath.CoordPacker.pack(dungeon, '#');
 squidpony.squidmath.Coord walkable = squidpony.squidmath.CoordPacker.singleRandom(floors, new squidpony.squidmath.RNG());
 double[][] resMap = squidpony.squidgrid.mapping.DungeonUtility.generateResistances(dungeon);
-double[][] fovMap = new squidpony.squidgrid.FOV().calculateFOV(resMap, walkable.x, walkable.y);
+double[][] fovMap = new squidpony.squidgrid.FOV().calculateFOV(resMap, walkable.x, walkable.y, 6);
 short[] packedVision = squidpony.squidmath.CoordPacker.pack(fovMap);
 ```
+
 In this code, we create a dungeon as a 2D char array using the convenient `DungeonGenerator` class, then pack it to get the regions of it that are floors (matching '.') or walls (matching '#'). These short arrays returned by `pack` are your packed data structures; despite a `short[]` like `floors` being a 1-dimensional array, it stores a 2-dimensional group of cells as either "on" or "off". Printing it directly won't tell you much, but you can debug with `CoordPacker.printPacked` to see what shape it stores as "on" (it prints 1 for "on" cells) or "off" (printing 0). After the code has the floors (and walls, which it doesn't need other than as demonstration), it can use one of `CoordPacker`'s methods to get a random item from that region -- in this case, we want to compute FOV, so simply getting a random x and y would reveal little if that position is inside a wall. Fetching a random floor ensures our FOV will see something, and we do this with `CoordPacker.singleRandom` (It needs an RNG, but we don't care for this example. In practice, you should probably use one RNG throughout the logic sections of your game so that you can get reliable behavior from the same RNG seeds, for debugging purposes or for contests). Once we have a random floor to view from and a resistance map (using a convenience method from DungeonUtility), we calculate field of view using `FOV.calculateFOV` and then simply pack it using `CoordPacker.pack` again, but without needing a specific value to pack like for the characters (this defaults to storing any values greater than 0.0 as "on", which matches the seen area for this FOV).
+
+Unpacking and Multi-Packing
+----------
+
+After packing data, you'll probably want to manipulate it in some way (more on this in the next section), but then you'll want it back in a format that you can use with other parts of the game. There are a few ways to do this, and the most "normal" for SquidLib is the group of `CoordPacker` methods whose names start with `unpack`. I say these are "normal" for SquidLib because they return 2D arrays of various types, much like the 2D arrays that `pack()` converts to packed data, and 2D arrays are pretty much the standard way of treating data in SquidLib. These methods are:
+  - `CoordPacker.unpack(short[] packed, int width, int height)`, which returns a `boolean[][]` of true for "on" and false for "off".
+  - `CoordPacker.unpackDouble(short[] packed, int width, int height)`, which returns a `double[][]` of 1.0 for "on" and 0.0 for "off".
+  - `CoordPacker.unpackDoubleConical(short[] packed, int width, int height,  int centerX, int centerY, double angle, double span)`, which is uncommon and is mainly used for unpacking conical regions of packed FOV; it returns a `double[][]` of 1.0 for "on" cells that are within the cone starting at `centerX`, `centerY` and within the indefinite-length cone that is `span` degrees wide centered on `angle` in degrees, and 0.0 for all other cells.
+  - Several more that work on "multi-packed" data, which is generated differently but is really just an array of several expanding layers of packed data. These are covered later in this section.
+
+Most games are unlikely to use `CoordPacker.unpackDoubleConical`, so we'll just cover the first two for now. `CoordPacker.unpack` takes a `short[]`, a type that we know from the previous section is used for packed data, and also a width and height. Unpacking with this method returns a 2D `boolean` array with the same dimensions as one created with `new boolean[width][height]`. These can be useful in your own code for checking whether a value is present in packed data, especially after using one of `CoordPacker`'s methods to alter it, but `boolean[][]` data is rarely used within SquidLib. Here's a quick example showing how to get a 2D array with `true` for every wall, and then another 2D array with `true` for every cell that is either a wall or is adjacent (in 8 directions) to a wall:
+```java
+char[][] dungeon = new squidpony.squidgrid.mapping.DungeonGenerator(60, 60).generate();
+short[] walls = squidpony.squidmath.CoordPacker.pack(dungeon, '#');
+boolean[][] trueWalls = squidpony.squidmath.CoordPacker.unpack(walls, 60, 60);
+// We haven't covered this yet, but this is one of the main ways unpacking is used
+short[] expandedWalls = squidpony.squidmath.CoordPacker.expand(walls, 1, 60, 60);
+boolean[][] wallsAndAdjacent = squidpony.squidmath.CoordPacker.unpack(expandedWalls, 60, 60);
+```
+
+It's pretty useful to be able to just call `expand()` to get the walls and their neighbors, isn't it? That's covered soon, but first you may want something other than just boolean arrays.
+
+`Coordpacker.unpackDouble` takes the same parameters as `CoordPacker.unpack`, and only differs in that it returns a `double[][]` instead of a `boolean[][]`, with 1.0 instead of true and 0.0 instead of false. To get other values, such as different lighting levels of FOV for near or far cells, you need to pack the data differently, using `CoordPacker.packMulti()` to store multiple levels in a `short[][]`. The methods used here are:
+  - `CoordPacker.packMulti(double[][] map, double[] levels)`, which returns a `short[][]` where the length of levels determines the length of the outer array in the result.
+  - `CoordPacker.packMulti(byte[][] map, int levelCount)`, which returns a `short[][]` where levelCount determines the length of the outer array in the result; it is uncommon in user code since so few SquidLib methods generate `byte[][]`s for external consumption.
+  - `CoordPacker.generatePackingLevels(int totalLevels)`, which is very common, and returns a `double[]` that can be passed to `packMulti` as its levels argument; it is the recommended way of generating the levels parameter for packing.
+
+Both versions of `packMulti` produce a `short[][]`, in this case a jagged array, where the outer array's length is equal to either the length of the `levels` argument for the `double` variant or the `levelCount` argument for the `byte` variant, and the inner arrays are all different lengths (usually) and are the same variety as packed data produced by `CoordPacker.pack` (so you can pass the inner arrays to methods that expect packed data without any issue). This "multi-packed" data in the form of a `short[][]` stores the lowest values in the `double[][]` or `byte[][]` passed to `packMulti` first (for `byte[][]`s, it never stores 0 or less; for `double[][]`s, it depends on the first value in `levels`), and the highest values last (for `byte[][]`s, this is anything at least equal to `levelCount`; for `double[][]`s, this is anything at least equal to the last value in `levels`). Essentially, it gets more restrictive as the outer array index goes up. You usually don't need to think about the internals of multi-packed data if you use `generatePackingLevels` to produce appropriate values. The int parameter passed to `generatePackingLevels` is important since it determines the length of the outer array of any multi-packed data produced with the levels array returned by `generatePackingLevels`. An example that packs FOV with 6 levels of lighting, plus "unlit":
+```java
+char[][] dungeon = new squidpony.squidgrid.mapping.DungeonGenerator(60, 60).generate();
+short[] floors = squidpony.squidmath.CoordPacker.pack(dungeon, '.');
+squidpony.squidmath.Coord walkable = squidpony.squidmath.CoordPacker.singleRandom(floors, new squidpony.squidmath.RNG());
+double[][] resMap = squidpony.squidgrid.mapping.DungeonUtility.generateResistances(dungeon);
+double[][] fovMap = new squidpony.squidgrid.FOV(squidpony.squidgrid.FOV.RIPPLE).calculateFOV(resMap, walkable.x, walkable.y, 6);
+short[][] packedVision = squidpony.squidmath.CoordPacker.packMulti(fovMap, squidpony.squidmath.CoordPacker.generatePackingLevels(6));
+// And of course, you'll want to unpack it -- this is covered next
+double[][] fovMapRemade = squidpony.squidmath.CoordPacker.unpackMultiDouble(packedVision, 60, 60, squidpony.squidmath.CoordPacker.generateLightLevels(6));
+```
+
+The last line introduces `CoordPacker.unpackMultiDouble`, which has a few different variants, but essentially it takes what `unpackDouble` does for packed data, and scales it up to work on multi-packed data and produce values other than 0.0 and 1.0. In this case, the variable `fovMapRemade` will contain the value 0.0 for cells that were never on in any of the multi-packed data `packedVision`, and for cells that were on in only one sub-array of the multi-packed data (the furthest visible cells), the value will be 1.0/6.0; for values that were on in all 6 sub-arrays (the center of FOV), the value will be 1.0, and other values will be in-between (2.0/6.0, 3.0/6.0, 4.0/6.0, and 5.0/6.0). The relevant methods for unpacking multi-packed data are:
+  - `CoordPacker.unpackMultiDouble(short[][] packed, int width, int height, double[] levels)`, which is commonly used and returns a `double[][]`.
+  - `CoordPacker.unpackMultiDoublePartial(short[][] packed, int width, int height, double[] levels, int limit)`, which returns a `double[][]` and may only use some of packed if limit is lower than the length of packed or levels.
+  - `CoordPacker.unpackMultiDoublePartialConical(short[][] packed, int width, int height, double[] levels, int limit, int centerX, int centerY, double angle, double span)`, which is uncommon and probably only used when unpacking conical sections of FOV maps; it returns a `double[][]` like `unpackMultiDoublePartial` but confines its output to a cone like `unpackDoubleConical`.
+  - `CoordPacker.unpackMultiByte(short[][] packed, int width, int height)`, which is rarely used and returns a `byte[][]`.
+  - `CoordPacker.generateLightLevels(int totalLevels)` is very commonly used with the variants on unpackMultiDouble, and is the recommended way of generating the levels parameter for unpacking.
+
+As mentioned for the last listed item, you should usually use `generateLightLevels` to produce the levels parameter that all other listed methods (except `unpackMultiByte`) take, passing it the same number you gave to `generatePackingLevels` in most cases. The levels parameters used for packing and unpacking are incompatible in practice, even though they have the same type; you should only use `generatePackingLevels` to pack and `generateLightLevels` to unpack. The times to use `unpackMultiDoublePartial` instead of `unpackMultiDouble` are not always obvious, but usually you only need `unpackMultiDoublePartial` when you packed your data with a large levels parameter and you want less levels in the output.
 
 More Later
 ----------
-
-Unions, intersections, packMulti, randomPortion, expand, and such.
+Unions, intersections, expand, and such.
