@@ -2,7 +2,7 @@ Here is the same program in both Java and Scala.
 
 This program is provided so that you can see the basics of setting up a panel. It does make use of the € (Euro) character which may not display correctly if your font doesn't contain it. If this causes issues, simply delete the line containing it.
 
-###Sample program in Java
+### Sample program in Java
 
 ```java
 import java.awt.Font;
@@ -46,7 +46,7 @@ public class Test {
 }
 ```
 
-###Sample Program in Scala
+### Sample Program in Scala
 
 ```scala
 package start;
